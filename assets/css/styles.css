@@ -1746,3 +1746,18 @@ ul {
         top: 12px;
     }
 /* #endregion */
+
+
+/* ShootOut: phone-controller overlay synced to the main clip */
+.media-panel .sys-overlay-video {
+    position: absolute;
+    right: calc(var(--sp-5) + 12px);
+    bottom: calc(var(--sp-5) + 12px);
+    width: auto;
+    height: 62%;
+    aspect-ratio: 500 / 1080;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}

@@ -143,12 +143,32 @@ var prefersReducedMotion = !!(window.matchMedia &&
 // #endregion
 
 // #region Systems section
+/* A clip can carry a muted overlay video (the phone controller) that follows it. */
+function initOverlaySync(master) {
+    var overlay = master.parentElement && master.parentElement.querySelector('.sys-overlay-video');
+    if (!overlay || overlay.dataset.synced) return;
+    overlay.dataset.synced = '1';
+    loadVideo(overlay);
+    overlay.pause();
+    function follow() {
+        if (Math.abs(overlay.currentTime - master.currentTime) > 0.25) overlay.currentTime = master.currentTime;
+        if (!master.paused && overlay.paused) { var p = overlay.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    master.addEventListener('timeupdate', follow);
+    master.addEventListener('seeked', follow);
+    master.addEventListener('pause', function () { overlay.pause(); });
+    master.addEventListener('play', follow);
+}
+
 /* Swaps data-src to src and starts playback. */
 function loadVideo(el) {
     if (!el || !el.dataset || !el.dataset.src) return;
-    el.src = el.dataset.src;
+    var useAlt = el.dataset.srcAlt && el.canPlayType && !el.canPlayType('video/mp4; codecs="avc1.42E01E"');
+    el.src = useAlt ? el.dataset.srcAlt : el.dataset.src;
     el.removeAttribute('data-src');
+    el.removeAttribute('data-src-alt');
     if (el.tagName === 'VIDEO') {
+        initOverlaySync(el);
         if (prefersReducedMotion) {
             el.preload = 'metadata';    // show the first frame, don't play
             el.load();

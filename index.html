@@ -172,6 +172,31 @@
                         </div>
                     </div>
                 </article>
+
+                <article class="proj">
+                    <div class="media-panel proj-media">
+                        <img src="assets/images/shootout.webp" srcset="assets/images/shootout-400.webp 400w, assets/images/shootout-600.webp 600w, assets/images/shootout.webp 800w" sizes="(max-width: 700px) calc(100vw - 88px), (max-width: 900px) calc(100vw - 184px), (max-width: 1440px) calc(53.5vw - 143px), 627px" alt="ShootOut gameplay" loading="lazy" decoding="async" width="800" height="450">
+                        <span class="proj-badge proj-badge--wip">In development</span>
+                    </div>
+                    <div class="proj-info">
+                        <p class="mono-label">Godot 4, internship at FunDoubler</p>
+                        <h3 class="proj-title">ShootOut</h3>
+                        <p class="proj-desc">A multiplayer penalty shootout where players vote from their phones. Both teams pick at once and nothing is revealed until the shot lands. Between rounds each team drafts a roguelike tactic that lasts the whole match. Built during my internship at <a href="https://fundoubler.com" target="_blank" rel="noopener">FunDoubler</a>, for their Collabiators platform.</p>
+                        <div class="proj-part">
+                            <ul class="proj-part-list">
+                                <li>Match flow, voting and timers</li>
+                                <li>Tactics draft system</li>
+                                <li>Team kit shader, crowd and VFX</li>
+                                <li>The FunCon phone controller, in React and Pixi</li>
+                                <li>Performance profiling in the web build</li>
+                            </ul>
+                        </div>
+                        <div class="proj-actions">
+                            <a href="#systems" class="btn btn-primary" data-show-project="shootout">See its systems</a>
+                            <a href="https://fundoubler.com" target="_blank" rel="noopener" class="btn btn-outline">FunDoubler &#8599;</a>
+                        </div>
+                    </div>
+                </article>
             </div>
 
             <div class="more-work">
@@ -210,6 +235,7 @@
                 <div class="sys-project-picker" aria-label="Project">
                     <button class="sys-project-btn" data-project="murmurs" aria-pressed="false">Murmurs of the Mist</button>
                     <button class="sys-project-btn active" data-project="pizza" aria-pressed="true">Pizza to Hell</button>
+                    <button class="sys-project-btn" data-project="shootout" aria-pressed="false">ShootOut</button>
                 </div>
                 <div class="sys-tabs sys-hidden" role="tablist" aria-label="Murmurs of the Mist systems" data-project-tabs="murmurs">
                     <button class="sys-tab active" data-tab="camera" role="tab" aria-selected="true">Camera</button>
@@ -222,6 +248,12 @@
                     <button class="sys-tab" data-tab="parry" role="tab" aria-selected="false">Parry</button>
                     <button class="sys-tab" data-tab="editor" role="tab" aria-selected="false">Editor Tool</button>
                     <button class="sys-tab" data-tab="vfx" role="tab" aria-selected="false">VFX</button>
+                </div>
+                <div class="sys-tabs sys-hidden" role="tablist" aria-label="ShootOut systems" data-project-tabs="shootout">
+                    <button class="sys-tab active" data-tab="so-round" role="tab" aria-selected="true">Round flow</button>
+                    <button class="sys-tab" data-tab="so-tactics" role="tab" aria-selected="false">Tactics</button>
+                    <button class="sys-tab" data-tab="so-kits" role="tab" aria-selected="false">Crowd and kits</button>
+                    <button class="sys-tab" data-tab="so-funcon" role="tab" aria-selected="false">FunCon</button>
                 </div>
             </div>
             <button type="button" class="sys-commentary-toggle" aria-pressed="false">
@@ -400,6 +432,110 @@
                             <div class="sys-note">
                                 <h4 class="sys-note-title">Shader Graph wasn&#8217;t an option</h4>
                                 <p class="sys-note-text">HDRP doesn&#8217;t support Shader Graph on UI canvases, and the fullscreen PSX pass never reaches screen-space UI. So the HUD shaders are HLSL, written with Claude Code, with the PSX posterised edge built into the dissolve.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sys-panels sys-hidden" data-project-panels="shootout">
+                <div class="sys-panel active" data-panel="so-round" role="tabpanel">
+                    <figure class="media-panel sys-media">
+                        <video data-src="assets/gifs/shootout-intro.mp4" data-src-alt="assets/gifs/shootout-intro.webm" poster="assets/posters/shootout-intro.webp" class="lazy-gif" autoplay muted loop playsinline preload="none" aria-label="ShootOut round flow clip"></video>
+                        <video data-src="assets/gifs/funcon-intro.mp4" data-src-alt="assets/gifs/funcon-intro.webm" poster="assets/posters/funcon-intro.webp" class="sys-overlay-video" muted playsinline preload="none" aria-label="Phone controller (FunCon) during the same moment" data-sync-master></video>
+                        <figcaption class="media-caption">ShootOut &middot; Round flow</figcaption>
+                        <span class="media-meta">Godot</span>
+                    </figure>
+                    <div class="sys-content">
+                        <h3 class="sys-title">Round Flow</h3>
+                        <p class="sys-desc">One persistent scene runs the whole match. A single controller owns the game state, and every input, debug or live, goes through one EventBus path. Both teams vote at once with a shared ring timer, and results stay hidden until both are in. A coin flip decided in code picks who shoots first.</p>
+                        <div class="sys-stack">
+                            <p class="sys-stack-line">Godot 4, GDScript, EventBus</p>
+                        </div>
+                        <div class="sys-commentary">
+                            <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Autoloads ran twice</h4>
+                                <p class="sys-note-text">Autoloads were also placed inside scenes, which made two live instances and null errors. The rule now is that an autoload never appears as a node in a scene.</p>
+                            </div>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Debug and live input had to match</h4>
+                                <p class="sys-note-text">Debug input and the platform&#8217;s input feed the same pipe, so testing in the editor exercises the real path.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sys-panel" data-panel="so-tactics" role="tabpanel">
+                    <figure class="media-panel sys-media">
+                        <video data-src="assets/gifs/shootout-tactics.mp4" data-src-alt="assets/gifs/shootout-tactics.webm" poster="assets/posters/shootout-tactics.webp" class="lazy-gif" autoplay muted loop playsinline preload="none" aria-label="ShootOut tactics clip"></video>
+                        <video data-src="assets/gifs/funcon-tactics.mp4" data-src-alt="assets/gifs/funcon-tactics.webm" poster="assets/posters/funcon-tactics.webp" class="sys-overlay-video" muted playsinline preload="none" aria-label="Phone controller (FunCon) during the same moment" data-sync-master></video>
+                        <figcaption class="media-caption">ShootOut &middot; Tactics</figcaption>
+                        <span class="media-meta">Godot</span>
+                    </figure>
+                    <div class="sys-content">
+                        <h3 class="sys-title">Tactics Draft</h3>
+                        <p class="sys-desc">Each team is offered two random tactics per round and keeps its pick until the match ends. Goal size is a three-state machine where opposing picks cancel out. Blocked targets are rejected in Godot, not just greyed out on the phone.</p>
+                        <div class="sys-stack">
+                            <p class="sys-stack-line">Godot 4, GDScript, JSON payloads</p>
+                        </div>
+                        <div class="sys-commentary">
+                            <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">The platform has no custom events</h4>
+                                <p class="sys-note-text">Offers and blocked targets had to reach phones through the phase name, so they are packed into versioned JSON and decoded in one place on the phone.</p>
+                            </div>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Blocked lists differed per role</h4>
+                                <p class="sys-note-text">Laser Pointer and Black Eye block different targets for shooter and keeper, so the payload carries one list per role.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sys-panel" data-panel="so-kits" role="tabpanel">
+                    <figure class="media-panel sys-media">
+                        <video data-src="assets/gifs/shootout-kits.mp4" data-src-alt="assets/gifs/shootout-kits.webm" poster="assets/posters/shootout-kits.webp" class="lazy-gif" autoplay muted loop playsinline preload="none" aria-label="ShootOut crowd and kits clip"></video>
+                        <figcaption class="media-caption">ShootOut &middot; Crowd and kits</figcaption>
+                        <span class="media-meta">Godot</span>
+                    </figure>
+                    <div class="sys-content">
+                        <h3 class="sys-title">Kits and Crowd</h3>
+                        <p class="sys-desc">A mask shader (R main, G trim, B shorts) recolors players, keepers, fans and screen art for any team. The crowd is hand-placed and team-marked, with goal and miss reactions, boos from the other team and rising camera flashes.</p>
+                        <div class="sys-stack">
+                            <p class="sys-stack-line">Godot 4, shaders, 2D</p>
+                        </div>
+                        <div class="sys-commentary">
+                            <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Skin and hair recolor looked wrong</h4>
+                                <p class="sys-note-text">Per-pixel masks gave off colors and stray pixels. I dropped them for five full shooter sprite sheets, dealt from a shuffled deck so none repeat until all are used.</p>
+                            </div>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Goal shadows took too long</h4>
+                                <p class="sys-note-text">Dynamic occluders for the goal didn&#8217;t work out, so one baked shadow sprite is folded onto the grass instead.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sys-panel" data-panel="so-funcon" role="tabpanel">
+                    <figure class="media-panel sys-media">
+                        <video data-src="assets/gifs/funcon-intro-large.mp4" data-src-alt="assets/gifs/funcon-intro-large.webm" poster="assets/posters/funcon-intro-large.webp" class="lazy-gif" autoplay muted loop playsinline preload="none" aria-label="FunCon phone controller intro clip"></video>
+                        <figcaption class="media-caption">ShootOut &middot; FunCon</figcaption>
+                        <span class="media-meta">Web</span>
+                    </figure>
+                    <div class="sys-content">
+                        <h3 class="sys-title">FunCon Controller</h3>
+                        <p class="sys-desc">The phone controller is its own web app. Godot owns every rule and timer, so the phone only renders the latest snapshot and a late joiner sees the right screen. It has a select-then-send vote grid, a Pixi coin flip, a liquid hourglass timer and win and lose scenes.</p>
+                        <div class="sys-stack">
+                            <p class="sys-stack-line">React 19, TypeScript, Vite, Pixi 8</p>
+                        </div>
+                        <div class="sys-commentary">
+                            <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">Every change needed a platform upload</h4>
+                                <p class="sys-note-text">A dev prompt injects phase payloads into a local page, so the UI can be tested without uploading.</p>
+                            </div>
+                            <div class="sys-note">
+                                <h4 class="sys-note-title">The ported scenes were too busy</h4>
+                                <p class="sys-note-text">Pooled objects, one ticker that stops when idle, baked grayscale and half the particle spawn rate.</p>
                             </div>
                         </div>
                     </div>
