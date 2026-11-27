@@ -25,6 +25,7 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap"></noscript>
     <link rel="stylesheet" href="assets/css/styles.css?v=2">
     <link rel="stylesheet" href="assets/css/parry-game.css?v=2">
+    <link rel="stylesheet" href="assets/css/testimonial.css?v=1">
 </head>
 <body>
 
@@ -182,6 +183,12 @@
                         <p class="mono-label">Godot 4, internship at FunDoubler</p>
                         <h3 class="proj-title">ShootOut</h3>
                         <p class="proj-desc">A multiplayer penalty shootout game where players vote from their phones. Both teams pick a target, the votes are aggregated, and nothing is revealed until the shot lands. Between rounds each team drafts a roguelike tactic, working like buffs and debuffs for each side, which lasts the whole match. Built during my internship at <a href="https://fundoubler.com" target="_blank" rel="noopener">FunDoubler</a>, for their Collabiators platform.</p>
+                        <figure class="proj-quote">
+                            <p class="proj-quote-label">From FunDoubler</p>
+                            <blockquote class="proj-quote-text">&#8220;Excellent internship. A promising generalist.&#8221;</blockquote>
+                            <p class="proj-quote-strengths">Strengths: broad skill base, fast learner, creative, visionary.</p>
+                            <figcaption class="proj-quote-by"><strong>Jarl Vitsap</strong>, CEO, FunDoubler</figcaption>
+                        </figure>
                         <div class="proj-part">
                             <ul class="proj-part-list">
                                 <li>Match flow, voting and timers</li>
@@ -447,19 +454,15 @@
                     </figure>
                     <div class="sys-content">
                         <h3 class="sys-title">Round Flow</h3>
-                        <p class="sys-desc">One persistent scene runs the whole match. A single controller owns the game state, and every input, debug or live, goes through one EventBus path. Both teams vote at once with a shared ring timer, and results stay hidden until both are in. A coin flip decided in code picks who shoots first.</p>
+                        <p class="sys-desc">ShootOut is built for the short gaps in a live show: half-times and commercial breaks, where a round has to be quick. Both teams vote at once on their phones inside one shared timer, and nothing is revealed until both are in, so the pressure falls on the whole team to agree fast. Underneath, one persistent scene and one controller own all state, and every input travels the same EventBus path.</p>
                         <div class="sys-stack">
                             <p class="sys-stack-line">Godot 4, GDScript, EventBus</p>
                         </div>
                         <div class="sys-commentary">
                             <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
                             <div class="sys-note">
-                                <h4 class="sys-note-title">Autoloads ran twice</h4>
-                                <p class="sys-note-text">Autoloads were also placed inside scenes, which made two live instances and null errors. The rule now is that an autoload never appears as a node in a scene.</p>
-                            </div>
-                            <div class="sys-note">
-                                <h4 class="sys-note-title">Debug and live input had to match</h4>
-                                <p class="sys-note-text">Debug input and the platform&#8217;s input feed the same pipe, so testing in the editor exercises the real path.</p>
+                                <h4 class="sys-note-title">Time is the pressure</h4>
+                                <p class="sys-note-text">The slot between show breaks is small, so votes are short, and I used that limit as a design tool to push players and convey urgency. One ring timer serves every vote, and the last ten seconds pulse red so the urgency reads at a glance.</p>
                             </div>
                         </div>
                     </div>
@@ -473,19 +476,19 @@
                     </figure>
                     <div class="sys-content">
                         <h3 class="sys-title">Tactics Draft</h3>
-                        <p class="sys-desc">Each team is offered two random tactics per round and keeps its pick until the match ends. Goal size is a three-state machine where opposing picks cancel out. Blocked targets are rejected in Godot, not just greyed out on the phone.</p>
+                        <p class="sys-desc">Between rounds each team is offered two random tactics and keeps its pick for the whole match, so no two games play out the same. Tactics hurt the other side as much as they help yours: change the goal size, or block half of their targets. Opposing picks can cancel out, so teammates have to read the other team and decide together. Countermeasures keep it balanced, and the framework is built to grow into more tactics, tiers and effects that stack and nullify each other.</p>
                         <div class="sys-stack">
                             <p class="sys-stack-line">Godot 4, GDScript, JSON payloads</p>
                         </div>
                         <div class="sys-commentary">
                             <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
                             <div class="sys-note">
-                                <h4 class="sys-note-title">The platform has no custom events</h4>
-                                <p class="sys-note-text">Offers and blocked targets had to reach phones through the phase name, so they are packed into versioned JSON and decoded in one place on the phone.</p>
+                                <h4 class="sys-note-title">Small goals were too strong</h4>
+                                <p class="sys-note-text">A small goal was overpowered against the shooting side. A large goal now cancels it back to normal, and opposing picks on the same goal cancel. Keeping tactics fun and meaningful without breaking the match is the hardest design challenge in this system.</p>
                             </div>
                             <div class="sys-note">
-                                <h4 class="sys-note-title">Blocked lists differed per role</h4>
-                                <p class="sys-note-text">Laser Pointer and Black Eye block different targets for shooter and keeper, so the payload carries one list per role.</p>
+                                <h4 class="sys-note-title">Goals and tactics became resources</h4>
+                                <p class="sys-note-text">Each goal size and each tactic is a Godot Resource, so adding a tactic means adding data, not rewiring code. Every goal has its own target count, and the goal on the main scene is a swappable resource. The round flow controller reads it and tells the phones how many targets exist, which to show and which are blocked.</p>
                             </div>
                         </div>
                     </div>
@@ -498,7 +501,7 @@
                     </figure>
                     <div class="sys-content">
                         <h3 class="sys-title">Kits and Crowd</h3>
-                        <p class="sys-desc">A mask shader (R main, G trim, B shorts) recolors players, keepers, fans and screen art for any team. The crowd is hand-placed and team-marked, with goal and miss reactions, boos from the other team and rising camera flashes.</p>
+                        <p class="sys-desc">One mask shader recolors players, keepers, fans and screen art for any team, so a real team facing another in a real arena can show up with its own name, kit and emblem, and so can a match in a bar or at home. The fans wear the colors too. The crowd brings the atmosphere: it cheers, groans and boos in sound and picture, takes more photos when its team scores, and the home fans heckle the away shooter to put them off.</p>
                         <div class="sys-stack">
                             <p class="sys-stack-line">Godot 4, shaders, 2D</p>
                         </div>
@@ -506,11 +509,11 @@
                             <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
                             <div class="sys-note">
                                 <h4 class="sys-note-title">Skin and hair recolor looked wrong</h4>
-                                <p class="sys-note-text">Per-pixel masks gave off colors and stray pixels. I dropped them for five full shooter sprite sheets, dealt from a shuffled deck so none repeat until all are used.</p>
+                                <p class="sys-note-text">Per-pixel masks gave off colors and stray pixels. I dropped them for five full shooter sprite sheets, dealt from a shuffled deck per team so none repeat until all are used.</p>
                             </div>
                             <div class="sys-note">
                                 <h4 class="sys-note-title">Goal shadows took too long</h4>
-                                <p class="sys-note-text">Dynamic occluders for the goal didn&#8217;t work out, so one baked shadow sprite is folded onto the grass instead.</p>
+                                <p class="sys-note-text">Dynamic occluders didn&#8217;t do what I wanted, so one shadow sprite copied from the goal texture is folded onto the grass instead, with foot points per goal size. Occluders stay only on the ball, shooter and keeper.</p>
                             </div>
                         </div>
                     </div>
@@ -523,19 +526,19 @@
                     </figure>
                     <div class="sys-content">
                         <h3 class="sys-title">FunCon Controller</h3>
-                        <p class="sys-desc">The phone controller is its own web app. Godot owns every rule and timer, so the phone only renders the latest snapshot and a late joiner sees the right screen. It has a select-then-send vote grid, a Pixi coin flip, a liquid hourglass timer and win and lose scenes.</p>
+                        <p class="sys-desc">The phone controller is its own web app. It was built to feel like a modern sports broadcast: sleek, punchy and easy to read at a glance. Pick a target on a grid and then send, but once the vote is sent it&#8217;s final, which adds to the tension. All the rules and timers live in Godot, so the phone only shows the latest state of the game, and anyone who joins late or reconnects lands on the right screen.</p>
                         <div class="sys-stack">
                             <p class="sys-stack-line">React 19, TypeScript, Vite, Pixi 8</p>
                         </div>
                         <div class="sys-commentary">
                             <p class="sys-commentary-label"><span class="sys-commentary-dot" aria-hidden="true"></span>Dev commentary</p>
                             <div class="sys-note">
-                                <h4 class="sys-note-title">Every change needed a platform upload</h4>
-                                <p class="sys-note-text">A dev prompt injects phase payloads into a local page, so the UI can be tested without uploading.</p>
+                                <h4 class="sys-note-title">Keeping two screens in step</h4>
+                                <p class="sys-note-text">Role switches and transitions had to land on the phone and the host screen together, and it was hard to settle when a transition starts, when the timer starts, and who tells whom what. Now any phase can carry a cover with an opening time: phones play their transition and uncover at that moment while Godot opens voting at the same moment. If the timing is missing or a clock is skewed, the design timing is used.</p>
                             </div>
                             <div class="sys-note">
-                                <h4 class="sys-note-title">The ported scenes were too busy</h4>
-                                <p class="sys-note-text">Pooled objects, one ticker that stops when idle, baked grayscale and half the particle spawn rate.</p>
+                                <h4 class="sys-note-title">No custom events on the platform</h4>
+                                <p class="sys-note-text">The platform only carries state, round, turn, phase and score between the host and the phones, so there was no channel for tactic offers or blocked targets. I packed them into the phase name as versioned JSON. The format is built and tested in Godot first, and the phone decodes it in one place, falling back to the plain phase if anything is malformed. The first version had a single blocked list, but Laser Pointer and Black Eye block different targets per role, so version 2 carries one list per role. Phones only grey out the tiles, and Godot still rejects blocked votes as the authority.</p>
                             </div>
                         </div>
                     </div>
